@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CINEVERSE | Stream the Future</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Netflix+Sans:wght@400&family=Roboto:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Roboto', 'sans-serif'] },
+                    colors: {
+                        'netflix-red': '#E50914',
+                        'netflix-black': '#141414',
+                        'dark-overlay': 'rgba(20, 20, 20, 0.5)'
+                    },
+                    scale: { '102': '1.02' }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Hide Scrollbar but keep functionality */
+        .hide-scroll::-webkit-scrollbar { display: none; }
+        .hide-scroll { -ms-overflow-style: none; scrollbar-width: none; }
+        
+        /* Smooth Fade In */
+        .fade-in { animation: fadeIn 0.5s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* Netflix-style Card Hover */
+        .movie-card { transition: transform 0.3s ease, z-index 0.3s; }
+        .movie-card:hover { transform: scale(1.05); z-index: 20; cursor: pointer; }
+        
+        /* Modal Animation */
+        .modal-enter { animation: modalUp 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+        @keyframes modalUp { from { transform: translateY(50px) scale(0.95); opacity: 0; } to { transform: translateY(0) scale(1); opacity: 1; } }
+    </style>
+</head>
+<body class="bg-[#141414] text-white overflow-x-hidden selection:bg-netflix-red">
+
+    <nav id="navbar" class="fixed w-full z-50 transition-colors duration-500 bg-gradient-to-b from-black/80 to-transparent py-4 px-4 md:px-12 flex justify-between items-center">
+        <div class="flex items-center gap-8">
+            <h1 class="text-3xl font-black text-netflix-red tracking-tighter cursor-pointer">CINEVERSE</h1>
+            <div class="hidden md:flex gap-5 text-sm font-medium text-gray-300">
+                <a href="#" class="text-white font-bold">Home</a>
+                <a href="#" class="hover:text-gray-400 transition">Series</a>
+                <a href="#" class="hover:text-gray-400 transition">Films</a>
+                <a href="#" class="hover:text-gray-400 transition">New & Popular</a>
+                <a href="#" class="hover:text-gray-400 transition">My List</a>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-6">
+            <div class="relative group">
+                <i class="fas fa-search absolute left-0 top-1/2 -translate-y-1/2 text-white z-10 pointer-events-none group-focus-within:hidden"></i>
+                <input type="text" id="searchInput" placeholder="Titles, people, genres" class="bg-transparent border border-transparent focus:border-white focus:bg-black/80 pl-8 focus:pl-4 pr-4 py-1 text-sm transition-all w-8 focus:w-64 outline-none placeholder-transparent focus:placeholder-gray-500">
+            </div>
+            <div class="w-8 h-8 rounded bg-blue-600 flex items-center justify-center cursor-pointer">
+                <span class="font-bold text-xs">M</span>
+            </div>
+        </div>
+    </nav>
+        <header class="relative h-[85vh] w-full overflow-hidden">
+        <div class="absolute inset-0">
+            <img src="https://images.unsplash.com/photo-1626814026160-2237a95fc5a0?q=80&w=2070&auto=format&fit=crop" class="w-full h-full object-cover object-top opacity-70">
+            <div class="absolute inset-0 bg-gradient-to-r from-[#141414] via-transparent to-transparent"></div>
+            <div class="absolute inset-0 bg-gradient-to-t from-[#141414] via-transparent to-transparent"></div>
+        </div>
+
+        <div class="absolute top-[30%] left-4 md:left-12 max-w-2xl z-10 fade-in">
+            <div class="flex items-center gap-2 mb-4">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/08/Netflix_2015_N_logo.svg/1200px-Netflix_2015_N_logo.svg.png" class="w-4 h-8 object-cover">
+                <span class="tracking-[0.3em] font-bold text-gray-300 text-sm">SERIES</span>
+            </div>
+            <h1 class="text-5xl md:text-7xl font-black mb-6 leading-none drop-shadow-2xl">CYBER <br> CHRONICLES</h1>
+            <p class="text-lg text-shadow-md mb-8 max-w-lg font-medium drop-shadow-md">
+                In a future where memories are currency, one hacker discovers a conspiracy that could reset humanity. The #1 Streamed Movie in the world.
+            </p>
+            <div class="flex gap-4">
+                <button class="bg-white text-black px-8 py-3 rounded font-bold flex items-center gap-3 hover:bg-opacity-80 transition">
+                    <i class="fas fa-play text-xl"></i> Play
+                </button>
+                <button onclick="openModal(0)" class="bg-gray-500/70 text-white px-8 py-3 rounded font-bold flex items-center gap-3 hover:bg-opacity-50 transition backdrop-blur-sm">
+                    <i class="fas fa-info-circle text-xl"></i> More Info
+                </button>
+            </div>
+        </div>
+        </header>
+            <main class="relative z-10 -mt-24 pl-4 md:pl-12 pb-20 space-y-12">
+        
+        <section>
+            <h3 class="text-xl font-bold mb-4 text-gray-200 hover:text-white cursor-pointer transition">Trending Now</h3>
+            <div class="relative group">
+                <button onclick="scrollRow('row1', -1)" class="absolute left-0 top-0 bottom-0 w-12 bg-black/50 z-20 opacity-0 group-hover:opacity-100 transition flex items-center justify-center hover:bg-black/80"><i class="fas fa-chevron-left"></i></button>
+                <button onclick="scrollRow('row1', 1)" class="absolute right-0 top-0 bottom-0 w-12 bg-black/50 z-20 opacity-0 group-hover:opacity-100 transition flex items-center justify-center hover:bg-black/80"><i class="fas fa-chevron-right"></i></button>
+                
+                <div id="row1" class="flex gap-2 overflow-x-auto hide-scroll scroll-smooth pr-12">
+                    </div>
+            </div>
+        </section>
+
+        <section>
+            <h3 class="text-xl font-bold mb-4 text-gray-200 hover:text-white cursor-pointer transition">Sci-Fi & Cyberpunk</h3>
+            <div class="relative group">
+                <div id="row2" class="flex gap-2 overflow-x-auto hide-scroll scroll-smooth pr-12">
+                     </div>
+            </div>
+        </section>
+
+        <section>
+            <h3 class="text-xl font-bold mb-4 text-gray-200 hover:text-white cursor-pointer transition">Adrenaline Rush</h3>
+            <div class="relative group">
+                <div id="row3" class="flex gap-2 overflow-x-auto hide-scroll scroll-smooth pr-12">
+                     </div>
+            </div>
+        </section>
+    </main>
+
+    <div id="infoModal" class="fixed inset-0 z-[60] hidden">
+        <div class="absolute inset-0 bg-black/70 backdrop-blur-sm transition-opacity" onclick="closeModal()"></div>
+        
+        <div class="absolute top-10 left-1/2 -translate-x-1/2 w-[95%] md:w-[850px] bg-[#181818] rounded-lg overflow-hidden shadow-2xl modal-enter">
+            <button onclick="closeModal()" class="absolute top-4 right-4 z-20 w-8 h-8 rounded-full bg-[#181818] flex items-center justify-center hover:bg-white hover:text-black transition">
+                <i class="fas fa-times"></i>
+            </button>
+
+            <div class="relative h-[400px]">
+                <img id="modalImg" src="" class="w-full h-full object-cover">
+                <div class="absolute inset-0 bg-gradient-to-t from-[#181818] via-transparent to-transparent"></div>
+                <div class="absolute bottom-12 left-12">
+                    <h2 id="modalTitle" class="text-4xl font-black mb-4 drop-shadow-lg"></h2>
+                    <div class="flex gap-3">
+                        <button class="bg-white text-black px-8 py-2 rounded font-bold flex items-center gap-2 hover:bg-opacity-80">
+                            <i class="fas fa-play"></i> Play
+                        </button>
+                        <button onclick="toggleMyList()" id="myListBtn" class="bg-gray-500/40 text-white px-4 py-2 rounded-full border-2 border-gray-500 hover:border-white transition">
+                            <i class="fas fa-plus"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="px-12 py-6 grid md:grid-cols-[2fr_1fr] gap-8">
+                <div>
+                    <div class="flex items-center gap-4 mb-4 text-sm font-bold">
+                        <span class="text-green-400">98% Match</span>
+                        <span class="text-gray-400">2025</span>
+                        <span class="border border-gray-500 px-1 text-xs">HD</span>
+                        <span class="border border-gray-500 px-1 text-xs">5.1</span>
+                    </div>
+                    <p id="modalDesc" class="text-white text-sm leading-relaxed mb-6"></p>
+                </div>
+                <div class="text-sm">
+                    <p class="mb-2"><span class="text-gray-500">Cast:</span> <span id="modalCast" class="text-gray-300"></span></p>
+                    <p class="mb-2"><span class="text-gray-500">Genres:</span> <span id="modalGenre" class="text-gray-300"></span></p>
+                    <p class="mb-2"><span class="text-gray-500">Maturity:</span> <span class="border border-white/40 px-1 text-xs">PG-13</span></p>
+                </div>
+            </div>
+        </div>
+    </div>
+        <script>
+        // 1. THE DATABASE (Simulating a backend API)
+        const database = [
+            { id: 0, title: "Cyber Chronicles", img: "https://images.unsplash.com/photo-1626814026160-2237a95fc5a0?q=80&w=2070", match: "99%", year: "2025", desc: "In a neon-soaked future, a rogue detective discovers a conspiracy that threatens to rewrite human memory.", cast: "Keanu Reeves, Ana de Armas", genre: "Sci-Fi, Thriller" },
+            { id: 1, title: "The Last Horizon", img: "https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=80&w=600", match: "98%", year: "2024", desc: "Astronauts face the ultimate test of survival when their ship malfunctions on the edge of the known universe.", cast: "Matthew McConaughey", genre: "Adventure, Drama" },
+            { id: 2, title: "Neon Tokyo", img: "https://images.unsplash.com/photo-1542931287-023b922fa89b?q=80&w=600", match: "95%", year: "2023", desc: "Underground racers battle for supremacy in the rain-slicked streets of futuristic Tokyo.", cast: "Unknown", genre: "Action, Racing" },
+            { id: 3, title: "Shadow Protocol", img: "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?q=80&w=600", match: "89%", year: "2024", desc: "A spy thriller where nothing is what it seems and trust is the most dangerous weapon.", cast: "Tom Cruise", genre: "Spy, Thriller" },
+            { id: 4, title: "Deep Blue", img: "https://images.unsplash.com/photo-1682687220742-aba13b6e50ba?q=80&w=600", match: "92%", year: "2022", desc: "A documentary exploring the crushing depths of the Marianas Trench.", cast: "David Attenborough", genre: "Documentary" },
+            { id: 5, title: "Iron Heart", img: "https://images.unsplash.com/photo-1531297461136-82lw8e89f8999?q=80&w=600", match: "97%", year: "2025", desc: "AI robots develop emotions, triggering a war for their own independence.", cast: "Will Smith", genre: "Sci-Fi, Action" },
+            { id: 6, title: "Velvet Night", img: "https://images.unsplash.com/photo-1493246507139-91e8fad9978e?q=80&w=600", match: "85%", year: "2023", desc: "A jazz musician gets tangled in a mob hit in 1950s New York.", cast: "Ryan Gosling", genre: "Crime, Drama" },
+            { id: 7, title: "Frostbite", img: "https://images.unsplash.com/photo-1478760329108-5c3ed9d495a0?q=80&w=600", match: "91%", year: "2024", desc: "Survival in the Antarctic has never been this cold, or this deadly.", cast: "Liam Neeson", genre: "Survival, Thriller" }
+        ];
+
+        // 2. RENDER ROWS
+        function init() {
+            // Cloning data to fill rows for the "infinite" feel
+            const row1 = document.getElementById('row1');
+            const row2 = document.getElementById('row2');
+            const row3 = document.getElementById('row3');
+
+            // Render Function
+            const renderCard = (movie, container) => {
+                const card = document.createElement('div');
+                card.className = "flex-none w-[250px] h-[140px] relative rounded-md overflow-hidden movie-card";
+                card.onclick = () => openModal(movie.id);
+                card.innerHTML = `
+                    <img src="${movie.img}" class="w-full h-full object-cover">
+                    <div class="absolute inset-0 bg-black/40 opacity-0 hover:opacity-100 transition flex items-end p-4">
+                        <div>
+                            <h4 class="text-white text-sm font-bold drop-shadow-md">${movie.title}</h4>
+                            <p class="text-green-400 text-xs font-bold">${movie.match} Match</p>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            };
+
+            // Filling rows with different mixes of the database
+            [...database, ...database].forEach(m => renderCard(m, row1)); // Trending
+            database.slice(0, 5).forEach(m => renderCard(m, row2)); // Sci-Fi
+            database.reverse().forEach(m => renderCard(m, row3)); // Action
+        }
+
+        // 3. NAVBAR SCROLL EFFECT
+        window.addEventListener('scroll', () => {
+            const nav = document.getElementById('navbar');
+            if (window.scrollY > 50) {
+                nav.classList.replace('bg-gradient-to-b', 'bg-[#141414]');
+            } else {
+                nav.classList.replace('bg-[#141414]', 'bg-gradient-to-b');
+            }
+        });
+
+        // 4. HORIZONTAL SCROLL LOGIC
+        function scrollRow(rowId, direction) {
+            const row = document.getElementById(rowId);
+            const scrollAmount = window.innerWidth / 2;
+            row.scrollBy({ left: direction * scrollAmount, behavior: 'smooth' });
+        }
+
+        // 5. MODAL LOGIC (The "App" Feel)
+        let currentMovieId = null;
+
+        function openModal(id) {
+            const movie = database.find(m => m.id === id);
+            currentMovieId = id;
+            
+            document.getElementById('modalImg').src = movie.img;
+            document.getElementById('modalTitle').innerText = movie.title;
+            document.getElementById('modalDesc').innerText = movie.desc;
+            document.getElementById('modalCast').innerText = movie.cast;
+            document.getElementById('modalGenre').innerText = movie.genre;
+            
+            // Check 'My List' state
+            const btn = document.getElementById('myListBtn');
+            const isInList = localStorage.getItem(`list_${id}`);
+            updateListBtn(isInList);
+
+            document.getElementById('infoModal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden'; // Stop background scrolling
+        }
+
+        function closeModal() {
+            document.getElementById('infoModal').classList.add('hidden');
+            document.body.style.overflow = 'auto';
+        }
+
+        // 6. MY LIST LOGIC (State Management)
+        function toggleMyList() {
+            const key = `list_${currentMovieId}`;
+            const isSaved = localStorage.getItem(key);
+            
+            if (isSaved) {
+                localStorage.removeItem(key);
+                updateListBtn(false);
+            } else {
+                localStorage.setItem(key, "true");
+                updateListBtn(true);
+            }
+        }
+
+        function updateListBtn(isSaved) {
+            const btn = document.getElementById('myListBtn');
+            if (isSaved) {
+                btn.innerHTML = '<i class="fas fa-check"></i>';
+                btn.classList.replace('border-gray-500', 'border-green-500');
+                btn.classList.add('text-green-500');
+            } else {
+                btn.innerHTML = '<i class="fas fa-plus"></i>';
+                btn.classList.replace('border-green-500', 'border-gray-500');
+                btn.classList.remove('text-green-500');
+            }
+        }
+
+        // 7. SEARCH LOGIC
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+            const val = e.target.value.toLowerCase();
+            const cards = document.querySelectorAll('.movie-card');
+            
+            cards.forEach(card => {
+                const title = card.querySelector('h4').innerText.toLowerCase();
+                if(title.includes(val)) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        });
+
+        init();
+    </script>
+</body>
+</html>
